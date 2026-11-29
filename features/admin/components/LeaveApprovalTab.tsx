@@ -277,16 +277,22 @@ export function LeaveApprovalTab({
                 })}
               </div>
 
-              <div className="hidden rounded-xl border border-[#E5E5EA] md:block">
-                <Table>
-                  <TableHeader>
+              <div className="hidden rounded-xl border border-[#E5E5EA] md:block [&_[data-slot=table-container]]:max-h-[34rem] [&_[data-slot=table-container]]:overflow-y-auto">
+                <Table className="min-w-[61rem]">
+                  <TableHeader className="sticky top-0 z-10 bg-[#F5F5F7]">
                     <TableRow className="bg-[#F5F5F7] hover:bg-[#F5F5F7]">
-                      <TableHead className="pl-4">No. Pengajuan</TableHead>
-                      <TableHead>Karyawan</TableHead>
-                      <TableHead>Jenis & Periode</TableHead>
-                      <TableHead>Alasan</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="pr-4 text-right">Aksi</TableHead>
+                      <TableHead className="min-w-[7.5rem] pl-4 first:pl-4">
+                        No. Pengajuan
+                      </TableHead>
+                      <TableHead className="min-w-[11rem]">Karyawan</TableHead>
+                      <TableHead className="min-w-[12rem]">
+                        Jenis & Periode
+                      </TableHead>
+                      <TableHead className="min-w-[12rem]">Alasan</TableHead>
+                      <TableHead className="min-w-[6.5rem]">Status</TableHead>
+                      <TableHead className="min-w-[12rem] pr-4 last:pr-4 text-right">
+                        Aksi
+                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody className="bg-[#FFFFFF]">
@@ -294,10 +300,10 @@ export function LeaveApprovalTab({
                       const badge = getLeaveStatusMeta(req.status);
                       return (
                         <TableRow key={req.id} className="align-top">
-                          <TableCell className="whitespace-nowrap pl-4 font-medium tabular-nums">
+                          <TableCell className="min-w-[7.5rem] whitespace-nowrap pl-4 first:pl-4 font-medium tabular-nums">
                             {req.requestNumber}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="min-w-[11rem]">
                             <p className="font-medium text-[#1D1D1F]">
                               {req.employeeName}
                             </p>
@@ -309,7 +315,7 @@ export function LeaveApprovalTab({
                               {req.departmentName}
                             </p>
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="min-w-[12rem]">
                             <p className="font-medium text-[#1D1D1F]">
                               {req.leaveTypeName}{' '}
                               <span className="font-normal tabular-nums text-[#6E6E73]">
@@ -320,11 +326,13 @@ export function LeaveApprovalTab({
                               {formatDateRangeId(req.startDate, req.endDate)}
                             </p>
                           </TableCell>
-                          <TableCell className="max-w-xs">{req.reason}</TableCell>
-                          <TableCell className="whitespace-nowrap">
+                          <TableCell className="min-w-[12rem] max-w-[18rem]">
+                            {req.reason}
+                          </TableCell>
+                          <TableCell className="min-w-[6.5rem] whitespace-nowrap">
                             <Badge variant={badge.variant}>{badge.label}</Badge>
                           </TableCell>
-                          <TableCell className="whitespace-nowrap pr-4 text-right">
+                          <TableCell className="min-w-[12rem] whitespace-nowrap pr-4 last:pr-4 text-right">
                             {req.status === 'PENDING' ? (
                               <div className="inline-flex items-center justify-end gap-2">
                                 <Button
@@ -421,15 +429,15 @@ export function LeaveApprovalTab({
         {confirmAction ? (
           <div className="space-y-4">
             <div className="rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-4 text-sm space-y-2">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="text-[#6E6E73]">Nomor Pengajuan</span>
-                <span className="font-semibold tabular-nums text-[#1D1D1F]">
+                <span className="text-right font-semibold tabular-nums text-[#1D1D1F]">
                   {confirmAction.request.requestNumber}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="text-[#6E6E73]">Karyawan</span>
-                <span className="font-medium text-[#1D1D1F]">
+                <span className="text-right font-medium text-[#1D1D1F]">
                   {confirmAction.request.employeeName} (
                   <span className="tabular-nums">
                     {confirmAction.request.employeeCode}
@@ -437,15 +445,15 @@ export function LeaveApprovalTab({
                   )
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="text-[#6E6E73]">Jenis Cuti</span>
-                <span className="font-medium text-[#1D1D1F]">
+                <span className="text-right font-medium text-[#1D1D1F]">
                   {confirmAction.request.leaveTypeName}
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                 <span className="text-[#6E6E73]">Tanggal</span>
-                <span className="font-medium tabular-nums text-[#1D1D1F]">
+                <span className="text-right font-medium tabular-nums text-[#1D1D1F]">
                   {formatDateRangeId(
                     confirmAction.request.startDate,
                     confirmAction.request.endDate

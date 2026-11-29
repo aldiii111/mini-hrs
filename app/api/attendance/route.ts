@@ -1,4 +1,5 @@
 import { connection, NextRequest, NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { toAttendanceDTO } from '@/lib/attendance';
 import { getTodayWibString, parseDateOnlyToUtc } from '@/lib/time';
@@ -8,12 +9,21 @@ const ONE_DAY_MS = 86_400_000;
 export async function GET(request: NextRequest) {
   await connection();
 
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   const { searchParams } = new URL(request.url);
-  const employeeId = searchParams.get('employeeId')?.trim() ?? '';
-  if (!employeeId) {
+  const requestedEmployeeId = searchParams.get('employeeId')?.trim() ?? '';
+  const employeeId = requestedEmployeeId || auth.user.id;
+
+  if (auth.user.role !== 'ADMIN' && employeeId !== auth.user.id) {
     return NextResponse.json(
-      { error: 'employeeId wajib diisi.' },
-      { status: 400 }
+      {
+        error: 'Anda tidak memiliki izin untuk mengakses data karyawan lain.',
+      },
+      { status: 403 }
     );
   }
 

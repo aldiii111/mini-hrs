@@ -1,8 +1,14 @@
 import { connection, NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 export async function GET() {
   await connection();
+
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
+  }
 
   try {
     const rows = await prisma.leaveType.findMany({

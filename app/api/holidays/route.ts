@@ -1,9 +1,15 @@
 import { NextResponse, connection } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 import { findHolidays } from '@/lib/prisma';
 import { formatDateOnlyFromUtc } from '@/lib/time';
 
 export async function GET() {
   await connection();
+
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
+  }
 
   try {
     const rows = await findHolidays();

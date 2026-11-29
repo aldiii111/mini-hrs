@@ -68,7 +68,7 @@ export function AlertDescription({
   return (
     <div
       data-slot="alert-description"
-      className={cn('col-start-2 text-sm leading-relaxed opacity-90', className)}
+      className={cn('col-start-2 text-sm leading-relaxed', className)}
       {...props}
     />
   );

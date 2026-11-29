@@ -5,7 +5,7 @@ import Image from 'next/image';
 export function Footer() {
   return (
     <footer className="border-t border-[#E5E5EA] bg-[#FFFFFF]">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-4 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="flex items-center gap-3">
           <Image
             src="/brand/digidreams-logo.png"
@@ -22,7 +22,7 @@ export function Footer() {
             href="https://digidreams.id"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center rounded-lg px-1.5 font-medium text-[#1664FE] touch-manipulation transition-[color,transform] duration-100 ease-out hover:text-[#0F56E5] hover:underline active:scale-[0.97]"
+            className="inline-flex min-h-11 items-center rounded-lg px-1.5 font-medium text-[#0C47BD] touch-manipulation transition-[color,transform] duration-100 ease-out hover:text-[#1664FE] hover:underline active:scale-[0.97]"
           >
             digidreams.id
           </a>

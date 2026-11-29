@@ -15,6 +15,7 @@ export interface AttendanceApiResponse {
 export interface AttendanceMutationResponse {
   attendance?: AttendanceDTO;
   error?: string;
+  unauthorized?: boolean;
 }
 
 export type ClockActionType = 'clock-in' | 'clock-out';

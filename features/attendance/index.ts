@@ -1,4 +1,5 @@
 export { AttendanceSection } from './components/AttendanceSection';
+export { useAttendance, useWibLiveClock } from './hooks/use-attendance';
 export type {
   AttendanceDTO,
   AttendanceStatus,

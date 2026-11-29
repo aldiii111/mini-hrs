@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
@@ -32,17 +33,19 @@ export default function RootLayout({
         >
           Lewati ke konten utama
         </a>
-        <UserProvider>
-          <ToastProvider>
-            <div className="min-h-dvh flex flex-col">
-              <Header />
-              <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-                {children}
-              </main>
-              <Footer />
-            </div>
-          </ToastProvider>
-        </UserProvider>
+        <Suspense fallback={<div className="min-h-dvh bg-[#F5F5F7]" aria-hidden="true" />}>
+          <UserProvider>
+            <ToastProvider>
+              <div className="min-h-dvh flex flex-col">
+                <Header />
+                <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+                  <Suspense fallback={null}>{children}</Suspense>
+                </main>
+                <Footer />
+              </div>
+            </ToastProvider>
+          </UserProvider>
+        </Suspense>
       </body>
     </html>
   );

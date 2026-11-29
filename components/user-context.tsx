@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 
-export interface EmployeeDTO {
+export interface AuthUserDTO {
   id: string;
   employeeCode: string;
   name: string;
@@ -14,170 +15,212 @@ export interface EmployeeDTO {
   joinDate: string; // YYYY-MM-DD
 }
 
+// Alias tipe untuk kompatibilitas modul existing
+export type EmployeeDTO = AuthUserDTO;
+
 export interface DepartmentDTO {
   id: string;
   name: string;
 }
 
-export interface UserContextValue {
-  employees: EmployeeDTO[];
-  activeEmployee: EmployeeDTO | null;
-  adminEmployee: EmployeeDTO | null;
-  setActiveEmployeeId: (employeeId: string) => void;
+export interface AuthContextValue {
+  user: AuthUserDTO | null;
   isLoading: boolean;
   error: string | null;
+  refreshSession: () => Promise<void>;
+  logout: () => Promise<void>;
+  // Alias kompatibilitas bertahap
+  activeEmployee: AuthUserDTO | null;
   refreshEmployees: () => Promise<void>;
+  /** @deprecated Kompatibilitas sementara sebelum komponen Tahap 2 bermigrasi ke useAuth(). */
+  employees: AuthUserDTO[];
+  /** @deprecated Kompatibilitas sementara sebelum komponen Tahap 2 bermigrasi ke useAuth(). */
+  adminEmployee: AuthUserDTO | null;
+  /** @deprecated Kompatibilitas sementara sebelum komponen Tahap 2 bermigrasi ke useAuth(). */
+  setActiveEmployeeId: (employeeId: string) => void;
 }
 
-const STORAGE_KEY = 'mini-hrs-active-employee-id';
+export type UserContextValue = AuthContextValue;
 
-const UserContext = React.createContext<UserContextValue | null>(null);
+const PUBLIC_AUTH_PATHS = new Set(['/login', '/signup']);
 
-function readStoredEmployeeId(): string | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    return window.localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
-}
+const AuthContext = React.createContext<AuthContextValue | null>(null);
 
-function writeStoredEmployeeId(employeeId: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(STORAGE_KEY, employeeId);
-  } catch {
-    // Ignore storage quota or private mode errors
-  }
-}
+export function UserProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.JSX.Element {
+  const pathname = usePathname();
+  const router = useRouter();
+  const pathnameRef = React.useRef(pathname);
 
-export function UserProvider({ children }: { children: React.ReactNode }) {
-  const [employees, setEmployees] = React.useState<EmployeeDTO[]>([]);
-  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
+
+  const [user, setUser] = React.useState<AuthUserDTO | null>(null);
   const [isLoading, setIsLoading] = React.useState<boolean>(true);
   const [error, setError] = React.useState<string | null>(null);
 
-  const applyEmployeesResult = React.useCallback((list: EmployeeDTO[]) => {
-    setEmployees(list);
-    setSelectedId((prev) => {
-      const candidateId = prev ?? readStoredEmployeeId();
-      if (candidateId && list.some((emp) => emp.id === candidateId)) {
-        return candidateId;
-      }
-      const defaultEmployee =
-        list.find((emp) => emp.employeeCode === 'EMP-001') ?? list[0] ?? null;
-      if (defaultEmployee) {
-        writeStoredEmployeeId(defaultEmployee.id);
-        return defaultEmployee.id;
-      }
-      return null;
-    });
-  }, []);
-
-  const fetchEmployeesList = React.useCallback(async (): Promise<EmployeeDTO[]> => {
-    const response = await fetch('/api/employees', {
-      cache: 'no-store',
-    });
-    const data = (await response.json().catch(() => ({}))) as {
-      employees?: EmployeeDTO[];
-      error?: string;
-    };
-
-    if (!response.ok) {
-      throw new Error(data.error || 'Gagal memuat data karyawan.');
-    }
-
-    return Array.isArray(data.employees) ? data.employees : [];
-  }, []);
-
-  const refreshEmployees = React.useCallback(async () => {
+  const loadSession = React.useCallback(async (): Promise<void> => {
     setIsLoading(true);
     setError(null);
+
     try {
-      const list = await fetchEmployeesList();
-      applyEmployeesResult(list);
+      const response = await fetch('/api/auth/me', {
+        cache: 'no-store',
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        user?: AuthUserDTO;
+        error?: string;
+      };
+
+      if (response.status === 401) {
+        setUser(null);
+        if (PUBLIC_AUTH_PATHS.has(pathnameRef.current)) {
+          setError(null);
+        } else {
+          setError(data.error || 'Sesi tidak valid atau belum login.');
+        }
+        return;
+      }
+
+      if (!response.ok || !data.user) {
+        setUser(null);
+        setError(data.error || 'Gagal memuat sesi pengguna.');
+        return;
+      }
+
+      setUser(data.user);
+      setError(null);
     } catch (err) {
+      setUser(null);
       setError(
-        err instanceof Error ? err.message : 'Gagal memuat data karyawan.'
+        err instanceof Error ? err.message : 'Gagal memuat sesi pengguna.'
       );
     } finally {
       setIsLoading(false);
     }
-  }, [fetchEmployeesList, applyEmployeesResult]);
+  }, []);
 
   React.useEffect(() => {
     let active = true;
 
-    fetchEmployeesList()
-      .then((list) => {
+    const hydrate = async () => {
+      setIsLoading(true);
+      try {
+        const response = await fetch('/api/auth/me', {
+          cache: 'no-store',
+        });
+        const data = (await response.json().catch(() => ({}))) as {
+          user?: AuthUserDTO;
+          error?: string;
+        };
+
         if (!active) return;
-        applyEmployeesResult(list);
+
+        if (response.status === 401) {
+          setUser(null);
+          if (PUBLIC_AUTH_PATHS.has(pathnameRef.current)) {
+            setError(null);
+          } else {
+            setError(data.error || 'Sesi tidak valid atau belum login.');
+          }
+          return;
+        }
+
+        if (!response.ok || !data.user) {
+          setUser(null);
+          setError(data.error || 'Gagal memuat sesi pengguna.');
+          return;
+        }
+
+        setUser(data.user);
         setError(null);
-      })
-      .catch((err) => {
+      } catch (err) {
         if (!active) return;
+        setUser(null);
         setError(
-          err instanceof Error ? err.message : 'Gagal memuat data karyawan.'
+          err instanceof Error ? err.message : 'Gagal memuat sesi pengguna.'
         );
-      })
-      .finally(() => {
-        if (!active) return;
-        setIsLoading(false);
-      });
+      } finally {
+        if (active) {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    void hydrate();
 
     return () => {
       active = false;
     };
-  }, [fetchEmployeesList, applyEmployeesResult]);
-
-  const setActiveEmployeeId = React.useCallback((employeeId: string) => {
-    setSelectedId(employeeId);
-    writeStoredEmployeeId(employeeId);
   }, []);
 
-  const activeEmployee = React.useMemo(() => {
-    if (employees.length === 0) return null;
-    if (selectedId) {
-      const found = employees.find((emp) => emp.id === selectedId);
-      if (found) return found;
+  const logout = React.useCallback(async () => {
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+      });
+    } finally {
+      setUser(null);
+      setError(null);
+      router.replace('/login');
+      router.refresh();
     }
-    return (
-      employees.find((emp) => emp.employeeCode === 'EMP-001') ??
-      employees[0] ??
-      null
-    );
-  }, [employees, selectedId]);
+  }, [router]);
 
-  const adminEmployee = React.useMemo(() => {
-    return employees.find((emp) => emp.role === 'ADMIN') ?? null;
-  }, [employees]);
+  const setActiveEmployeeId = React.useCallback<
+    AuthContextValue['setActiveEmployeeId']
+  >(() => {
+    // Impersonasi lokal telah dihapus; sesi dikelola oleh cookie server.
+  }, []);
 
-  const value = React.useMemo<UserContextValue>(
+  const employees = React.useMemo(() => (user ? [user] : []), [user]);
+  const adminEmployee = React.useMemo(
+    () => (user?.role === 'ADMIN' ? user : null),
+    [user]
+  );
+
+  const value = React.useMemo<AuthContextValue>(
     () => ({
-      employees,
-      activeEmployee,
-      adminEmployee,
-      setActiveEmployeeId,
+      user,
       isLoading,
       error,
-      refreshEmployees,
+      refreshSession: loadSession,
+      logout,
+      activeEmployee: user,
+      refreshEmployees: loadSession,
+      employees,
+      adminEmployee,
+      setActiveEmployeeId,
     }),
     [
-      employees,
-      activeEmployee,
-      adminEmployee,
-      setActiveEmployeeId,
+      user,
       isLoading,
       error,
-      refreshEmployees,
+      loadSession,
+      logout,
+      employees,
+      adminEmployee,
+      setActiveEmployeeId,
     ]
   );
 
-  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useActiveEmployee(): UserContextValue {
-  const ctx = React.useContext(UserContext);
+export function useAuth(): AuthContextValue {
+  const ctx = React.useContext(AuthContext);
+  if (!ctx) {
+    throw new Error('useAuth harus digunakan di dalam UserProvider.');
+  }
+  return ctx;
+}
+
+export function useActiveEmployee(): AuthContextValue {
+  const ctx = React.useContext(AuthContext);
   if (!ctx) {
     throw new Error(
       'useActiveEmployee harus digunakan di dalam UserProvider.'

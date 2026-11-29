@@ -182,40 +182,52 @@ export function MonthlyRecapTab({
             description="Tidak ada data karyawan yang sesuai dengan filter departemen atau bulan yang dipilih."
           />
         ) : (
-          <div className="rounded-xl border border-[#E5E5EA]">
-            <Table className="min-w-[47.5rem]">
-              <TableHeader>
+          <div className="rounded-xl border border-[#E5E5EA] [&_[data-slot=table-container]]:max-h-[34rem] [&_[data-slot=table-container]]:overflow-y-auto">
+            <Table className="min-w-[62.5rem]">
+              <TableHeader className="sticky top-0 z-10 bg-[#F5F5F7]">
                 <TableRow className="bg-[#F5F5F7] hover:bg-[#F5F5F7]">
-                  <TableHead className="pl-4">Kode</TableHead>
-                  <TableHead>Nama</TableHead>
-                  <TableHead>Departemen</TableHead>
-                  <TableHead className="text-right">Hari Kerja</TableHead>
-                  <TableHead className="text-right">Hadir</TableHead>
-                  <TableHead className="text-right">Terlambat</TableHead>
-                  <TableHead className="text-right">Total Menit Telat</TableHead>
-                  <TableHead className="text-right">Cuti</TableHead>
-                  <TableHead className="pr-4 text-right">Tanpa Keterangan</TableHead>
+                  <TableHead className="min-w-[5.5rem] pl-4 first:pl-4">
+                    Kode
+                  </TableHead>
+                  <TableHead className="min-w-[10rem]">Nama</TableHead>
+                  <TableHead className="min-w-[8.25rem]">Departemen</TableHead>
+                  <TableHead className="min-w-[6.25rem] text-right">
+                    Hari Kerja
+                  </TableHead>
+                  <TableHead className="min-w-[4.5rem] text-right">
+                    Hadir
+                  </TableHead>
+                  <TableHead className="min-w-[6rem] text-right">
+                    Terlambat
+                  </TableHead>
+                  <TableHead className="min-w-[9rem] text-right">
+                    Total Menit Telat
+                  </TableHead>
+                  <TableHead className="min-w-[4rem] text-right">Cuti</TableHead>
+                  <TableHead className="min-w-[9rem] pr-4 last:pr-4 text-right">
+                    Tanpa Keterangan
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="bg-[#FFFFFF]">
                 {recap.rows.map((row) => (
                   <TableRow key={row.employeeId}>
-                    <TableCell className="whitespace-nowrap pl-4 font-medium tabular-nums">
+                    <TableCell className="min-w-[5.5rem] whitespace-nowrap pl-4 first:pl-4 font-medium tabular-nums">
                       {row.employeeCode}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap font-medium">
+                    <TableCell className="min-w-[10rem] whitespace-nowrap font-medium">
                       {row.name}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-[#6E6E73]">
+                    <TableCell className="min-w-[8.25rem] whitespace-nowrap text-[#6E6E73]">
                       {row.departmentName}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    <TableCell className="min-w-[6.25rem] whitespace-nowrap text-right tabular-nums">
                       {row.workingDays}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right font-medium tabular-nums text-[#1D7A34]">
+                    <TableCell className="min-w-[4.5rem] whitespace-nowrap text-right font-medium tabular-nums text-[#1D7A34]">
                       {row.hadir}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    <TableCell className="min-w-[6rem] whitespace-nowrap text-right tabular-nums">
                       {row.terlambat > 0 ? (
                         <span className="font-medium text-[#9A5B00]">
                           {row.terlambat}
@@ -224,7 +236,7 @@ export function MonthlyRecapTab({
                         <span className="text-[#6E6E73]">0</span>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    <TableCell className="min-w-[9rem] whitespace-nowrap text-right tabular-nums">
                       {row.totalLateMinutes > 0 ? (
                         <span className="font-medium text-[#9A5B00]">
                           {row.totalLateMinutes} menit
@@ -233,10 +245,10 @@ export function MonthlyRecapTab({
                         <span className="text-[#6E6E73]">0 menit</span>
                       )}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap text-right tabular-nums">
+                    <TableCell className="min-w-[4rem] whitespace-nowrap text-right tabular-nums">
                       {row.cuti}
                     </TableCell>
-                    <TableCell className="whitespace-nowrap pr-4 text-right tabular-nums">
+                    <TableCell className="min-w-[9rem] whitespace-nowrap pr-4 last:pr-4 text-right tabular-nums">
                       {row.tanpaKeterangan > 0 ? (
                         <span className="font-semibold text-[#C62828]">
                           {row.tanpaKeterangan}

@@ -188,12 +188,6 @@
     font-optical-sizing: auto;
   }
 
-  [data-slot="scroll-area-viewport"] {
-    overscroll-behavior: contain;
-    -webkit-overflow-scrolling: touch;
-    transform: translateZ(0);
-  }
-
   a[href],
   button:not(:disabled),
   summary,

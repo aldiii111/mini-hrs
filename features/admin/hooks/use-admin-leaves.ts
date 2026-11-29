@@ -12,10 +12,7 @@ import type {
   ReviewModalState,
 } from '../type';
 
-export function useAdminLeaves(
-  reviewerId: string,
-  onApprovedOrRejected?: () => void
-) {
+export function useAdminLeaves(onApprovedOrRejected?: () => void) {
   const { showToast } = useToast();
 
   const [leaveRequests, setLeaveRequests] = useState<AdminLeaveRequestDTO[]>(
@@ -112,7 +109,6 @@ export function useAdminLeaves(
       const result = await reviewLeaveRequest({
         leaveId: confirmAction.request.id,
         action: confirmAction.type,
-        reviewedById: reviewerId,
       });
 
       if (!result.ok) {
@@ -161,7 +157,7 @@ export function useAdminLeaves(
     } finally {
       setSubmittingReview(false);
     }
-  }, [confirmAction, onApprovedOrRejected, reloadLeaves, reviewerId, showToast]);
+  }, [confirmAction, onApprovedOrRejected, reloadLeaves, showToast]);
 
   return {
     leaveRequests,

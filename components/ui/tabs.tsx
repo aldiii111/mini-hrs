@@ -59,7 +59,7 @@ export function TabsContent({
   return (
     <TabsPrimitive.Panel
       data-slot="tabs-content"
-      className={cn('outline-none focus-visible:outline-2 focus-visible:outline-[#1664FE] focus-visible:outline-offset-2', className)}
+      className={cn('min-w-0 outline-none focus-visible:outline-2 focus-visible:outline-[#1664FE] focus-visible:outline-offset-2', className)}
       {...props}
     />
   );

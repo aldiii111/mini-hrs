@@ -1,10 +1,16 @@
 import { NextRequest, NextResponse, connection } from 'next/server';
 import { Role } from '@prisma/client';
+import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { formatDateOnlyFromUtc } from '@/lib/time';
 
 export async function GET(request: NextRequest) {
   await connection();
+
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
+  }
 
   try {
     const { searchParams } = new URL(request.url);
@@ -18,12 +24,37 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    if (auth.user.role !== Role.ADMIN) {
+      if (
+        (departmentId && departmentId !== auth.user.departmentId) ||
+        (roleParam && roleParam !== auth.user.role)
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Anda tidak memiliki izin untuk mengakses data karyawan lain.',
+          },
+          { status: 403 }
+        );
+      }
+
+      return NextResponse.json({ employees: [auth.user] });
+    }
+
     const employees = await prisma.employee.findMany({
       where: {
         ...(departmentId ? { departmentId } : {}),
         ...(roleParam ? { role: roleParam as Role } : {}),
       },
-      include: {
+      select: {
+        id: true,
+        employeeCode: true,
+        name: true,
+        email: true,
+        departmentId: true,
+        role: true,
+        annualLeaveQuota: true,
+        joinDate: true,
         department: {
           select: {
             name: true,

@@ -39,6 +39,7 @@ model Employee {
   employeeCode     String         @unique
   name             String
   email            String         @unique
+  passwordHash     String         @default("")
   departmentId     String
   department       Department     @relation(fields: [departmentId], references: [id])
   role             Role           @default(EMPLOYEE)

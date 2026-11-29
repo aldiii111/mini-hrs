@@ -59,11 +59,11 @@ export function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
-      <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+      <DialogPrimitive.Viewport className="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 overflow-y-auto">
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
-            'relative w-full max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col bg-[#FFFFFF] border border-[#E5E5EA] rounded-2xl shadow-[0_20px_48px_rgba(0,0,0,0.12)] outline-none origin-center transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.96] data-[ending-style]:translate-y-2',
+            'relative my-auto w-full max-w-lg max-h-[calc(100dvh-2rem)] flex flex-col overflow-hidden bg-[#FFFFFF] border border-[#E5E5EA] rounded-2xl shadow-[0_20px_48px_rgba(0,0,0,0.12)] outline-none origin-center transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] data-[starting-style]:opacity-0 data-[starting-style]:scale-[0.96] data-[starting-style]:translate-y-2 data-[ending-style]:opacity-0 data-[ending-style]:scale-[0.96] data-[ending-style]:translate-y-2',
             className
           )}
           {...props}

@@ -3,7 +3,6 @@ import type { MonthlyRecapResult, MonthlyRecapRow } from '@/lib/recap';
 export type { MonthlyRecapResult, MonthlyRecapRow };
 
 export interface AdminDashboardProps {
-  reviewerId: string;
   reviewerName: string;
 }
 

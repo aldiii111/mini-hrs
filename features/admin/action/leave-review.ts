@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { formatDateOnlyFromUtc, parseDateOnlyToUtc } from '@/lib/time';
 import {
@@ -75,49 +76,16 @@ function mapLeaveRequestToDto(row: LeaveRequestWithRelations): AdminLeaveRequest
 
 /** Shared server handler for POST /api/leave/[id]/approve and POST /api/leave/[id]/reject. */
 export async function handleLeaveReview(
-  request: NextRequest,
+  _request: NextRequest,
   leaveId: string,
   targetStatus: 'APPROVED' | 'REJECTED'
 ): Promise<NextResponse> {
-  let body: { reviewedById?: unknown };
-  try {
-    body = (await request.json()) as { reviewedById?: unknown };
-  } catch {
-    return NextResponse.json(
-      { error: 'Format body JSON tidak valid.' },
-      { status: 400 }
-    );
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return auth.response;
   }
 
-  const reviewedById =
-    typeof body?.reviewedById === 'string' ? body.reviewedById.trim() : '';
-
-  if (!reviewedById) {
-    return NextResponse.json(
-      { error: 'reviewedById wajib diisi.' },
-      { status: 400 }
-    );
-  }
-
-  const reviewer = await prisma.employee.findUnique({
-    where: { id: reviewedById },
-    select: { id: true, role: true },
-  });
-
-  if (!reviewer) {
-    return NextResponse.json(
-      { error: 'Reviewer tidak ditemukan.' },
-      { status: 404 }
-    );
-  }
-
-  if (reviewer.role !== 'ADMIN') {
-    const errorMessage =
-      targetStatus === 'APPROVED'
-        ? 'Hanya Admin HR yang dapat menyetujui pengajuan cuti.'
-        : 'Hanya Admin HR yang dapat menolak pengajuan cuti.';
-    return NextResponse.json({ error: errorMessage }, { status: 403 });
-  }
+  const reviewedById = auth.user.id;
 
   try {
     const updated = await prisma.$transaction(async (tx) => {
@@ -183,7 +151,7 @@ export async function handleLeaveReview(
         },
         data: {
           status: targetStatus,
-          reviewedById: reviewer.id,
+          reviewedById,
           reviewedAt: new Date(),
         },
       });

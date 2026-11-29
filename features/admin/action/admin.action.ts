@@ -30,7 +30,6 @@ export async function fetchDepartments(): Promise<DepartmentDTO[]> {
 export async function reviewLeaveRequest(params: {
   leaveId: string;
   action: 'approve' | 'reject';
-  reviewedById: string;
 }): Promise<
   | { ok: true; request?: AdminLeaveRequestDTO }
   | { ok: false; status: number; error: string }
@@ -39,7 +38,7 @@ export async function reviewLeaveRequest(params: {
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reviewedById: params.reviewedById }),
+    body: JSON.stringify({}),
   });
 
   const data = (await response.json().catch(() => ({}))) as {
@@ -58,12 +57,12 @@ export async function reviewLeaveRequest(params: {
   return { ok: true, request: data.request };
 }
 
-export async function approveLeaveRequest(leaveId: string, reviewedById: string) {
-  return reviewLeaveRequest({ leaveId, action: 'approve', reviewedById });
+export async function approveLeaveRequest(leaveId: string) {
+  return reviewLeaveRequest({ leaveId, action: 'approve' });
 }
 
-export async function rejectLeaveRequest(leaveId: string, reviewedById: string) {
-  return reviewLeaveRequest({ leaveId, action: 'reject', reviewedById });
+export async function rejectLeaveRequest(leaveId: string) {
+  return reviewLeaveRequest({ leaveId, action: 'reject' });
 }
 
 export async function fetchMonthlyRecap(

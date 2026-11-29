@@ -15,7 +15,7 @@ export function Card({ className, ...props }: CardProps) {
     <div
       data-slot="card"
       className={cn(
-        'bg-[#FFFFFF] border border-[#E5E5EA] rounded-2xl p-6',
+        'min-w-0 bg-[#FFFFFF] border border-[#E5E5EA] rounded-2xl p-6',
         className
       )}
       {...props}
@@ -67,7 +67,7 @@ export function CardContent({ className, ...props }: CardContentProps) {
   return (
     <div
       data-slot="card-content"
-      className={cn('text-[#1D1D1F]', className)}
+      className={cn('min-w-0 text-[#1D1D1F]', className)}
       {...props}
     />
   );

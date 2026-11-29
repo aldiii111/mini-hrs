@@ -1,6 +1,10 @@
 import { AttendanceStatus, LeaveCode, LeaveStatus, PrismaClient, Role } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
+
+const DEV_EMPLOYEE_PASSWORD = 'Karyawan#2026';
+const DEV_ADMIN_PASSWORD = 'AdminHR#2026';
 
 const WIB_TIMEZONE = 'Asia/Jakarta';
 
@@ -221,6 +225,9 @@ async function main() {
     },
   ] as const;
 
+  const employeePasswordHash = await bcrypt.hash(DEV_EMPLOYEE_PASSWORD, 10);
+  const adminPasswordHash = await bcrypt.hash(DEV_ADMIN_PASSWORD, 10);
+
   const employees = new Map<string, string>();
   for (const emp of employeeSeeds) {
     const departmentId = departments.get(emp.departmentName);
@@ -228,11 +235,15 @@ async function main() {
       throw new Error(`Department not found: ${emp.departmentName}`);
     }
 
+    const passwordHash =
+      emp.role === Role.ADMIN ? adminPasswordHash : employeePasswordHash;
+
     const record = await prisma.employee.upsert({
       where: { employeeCode: emp.employeeCode },
       update: {
         name: emp.name,
         email: emp.email,
+        passwordHash,
         departmentId,
         role: emp.role,
         annualLeaveQuota: emp.annualLeaveQuota,
@@ -242,6 +253,7 @@ async function main() {
         employeeCode: emp.employeeCode,
         name: emp.name,
         email: emp.email,
+        passwordHash,
         departmentId,
         role: emp.role,
         annualLeaveQuota: emp.annualLeaveQuota,

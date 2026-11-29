@@ -97,6 +97,7 @@ export function DropdownMenuItem({
       closeOnClick={closeOnClick}
       className={cn(
         'flex items-center gap-2.5 w-full min-h-11 rounded-xl px-2.5 py-2 text-sm text-[#1D1D1F] outline-none select-none touch-manipulation transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.97] cursor-pointer',
+        'focus-visible:outline-2 focus-visible:outline-[#1664FE] focus-visible:outline-offset-[-2px] data-[highlighted]:outline-2 data-[highlighted]:outline-[#1664FE] data-[highlighted]:outline-offset-[-2px]',
         'data-[highlighted]:bg-[#F5F5F7] data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed',
         className
       )}
@@ -128,6 +129,7 @@ export function DropdownMenuRadioItem({
       closeOnClick={closeOnClick}
       className={cn(
         'flex items-center justify-between gap-3 w-full min-h-11 rounded-xl px-2.5 py-2 text-left text-sm text-[#1D1D1F] outline-none select-none touch-manipulation transition-[background-color,color,transform] duration-100 ease-out active:scale-[0.97] cursor-pointer',
+        'focus-visible:outline-2 focus-visible:outline-[#1664FE] focus-visible:outline-offset-[-2px] data-[highlighted]:outline-2 data-[highlighted]:outline-[#1664FE] data-[highlighted]:outline-offset-[-2px]',
         'data-[highlighted]:bg-[#F5F5F7] data-[checked]:bg-[#EEF4FF] data-[checked]:data-[highlighted]:bg-[#E2ECFF]',
         'data-[disabled]:opacity-50 data-[disabled]:cursor-not-allowed',
         className

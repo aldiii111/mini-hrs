@@ -14,7 +14,7 @@ function AdminPageFallback() {
 
 export default function AdminPage() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto w-full max-w-[1120px] space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <div className="space-y-1">
         <h1 className="text-2xl font-semibold tracking-[-0.025em] leading-[1.15] text-[#1D1D1F]">
           Panel Admin HR

@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Project Context & Handoff
+
+Before exploring the codebase or planning changes in a new session, read [docs/AGENT_HANDOFF.md](docs/AGENT_HANDOFF.md) first: it summarizes the architecture (`features/<name>/{components,hooks,lib,action,type.tsx,index.ts}`), pure domain boundaries (`lib/*.ts`), Next.js 16 `cacheComponents` and Prisma `findHolidays` gotchas, UI/accessibility rules (`shadcn/ui` + `apple-design` + `antislop*`), and verification commands.

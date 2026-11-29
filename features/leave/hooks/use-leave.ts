@@ -1,7 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { fetchEmployeeLeaveBundle } from '../action/leave.action';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useToast } from '@/components/toast-provider';
+import {
+  fetchEmployeeLeaveBundle,
+  LeaveUnauthorizedError,
+} from '../action/leave.action';
 import type {
   HolidayDTO,
   LeaveBalanceDTO,
@@ -19,6 +24,10 @@ interface LeaveHookState {
 }
 
 export function useLeave(employeeId: string, onBalanceChanged?: () => void) {
+  const router = useRouter();
+  const { showToast } = useToast();
+  const unauthorizedHandledRef = useRef(false);
+
   const [reloadToken, setReloadToken] = useState(0);
   const [modalEmployeeId, setModalEmployeeId] = useState<string | null>(null);
   const [leaveState, setLeaveState] = useState<LeaveHookState>({
@@ -53,6 +62,7 @@ export function useLeave(employeeId: string, onBalanceChanged?: () => void) {
     fetchEmployeeLeaveBundle(employeeId, controller.signal)
       .then((bundle) => {
         if (!controller.signal.aborted) {
+          unauthorizedHandledRef.current = false;
           setLeaveState({
             loadedKey: currentKey,
             balance: bundle.balance,
@@ -65,6 +75,26 @@ export function useLeave(employeeId: string, onBalanceChanged?: () => void) {
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        if (err instanceof LeaveUnauthorizedError) {
+          if (!controller.signal.aborted) {
+            setLeaveState((prev) => ({
+              ...prev,
+              loadedKey: currentKey,
+              error: err.message,
+            }));
+            if (!unauthorizedHandledRef.current) {
+              unauthorizedHandledRef.current = true;
+              showToast({
+                type: 'error',
+                title: 'Sesi Berakhir',
+                description: err.message,
+              });
+              router.replace('/login');
+              router.refresh();
+            }
+          }
           return;
         }
         const message =
@@ -81,7 +111,7 @@ export function useLeave(employeeId: string, onBalanceChanged?: () => void) {
       });
 
     return () => controller.abort();
-  }, [employeeId, currentKey]);
+  }, [employeeId, currentKey, router, showToast]);
 
   const handleRequestCreated = useCallback(
     (created: LeaveRequestDTO, nextBalance: LeaveBalanceDTO) => {

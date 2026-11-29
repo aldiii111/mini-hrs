@@ -9,14 +9,11 @@ import type { AdminDashboardProps, AdminTabKey } from '../type';
 import { LeaveApprovalTab } from './LeaveApprovalTab';
 import { MonthlyRecapTab } from './MonthlyRecapTab';
 
-export function AdminDashboard({
-  reviewerId,
-  reviewerName,
-}: AdminDashboardProps) {
+export function AdminDashboard({ reviewerName }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<AdminTabKey>('leave');
 
   const recapState = useAdminRecap();
-  const leavesState = useAdminLeaves(reviewerId, recapState.markRecapDirty);
+  const leavesState = useAdminLeaves(recapState.markRecapDirty);
 
   const handleTabChange = (nextValue: unknown) => {
     const nextTab = nextValue === 'recap' ? 'recap' : 'leave';

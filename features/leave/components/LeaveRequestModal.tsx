@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { AlertCircle, CalendarDays } from 'lucide-react';
 import {
   Alert,
@@ -25,6 +26,7 @@ function LeaveRequestForm({
   holidays = [],
   onSuccess,
 }: Omit<LeaveRequestModalProps, 'open'>) {
+  const router = useRouter();
   const { showToast } = useToast();
   const [todayWib] = useState(() => getTodayWibString());
 
@@ -99,6 +101,17 @@ function LeaveRequestForm({
 
       if (!result.ok) {
         setServerError(result.error);
+        if (result.unauthorized) {
+          showToast({
+            type: 'error',
+            title: 'Sesi Berakhir',
+            description: result.error,
+          });
+          onClose();
+          router.replace('/login');
+          router.refresh();
+          return;
+        }
         showToast({
           type: 'error',
           title: 'Pengajuan cuti ditolak',
@@ -204,7 +217,7 @@ function LeaveRequestForm({
             {preview.workingDays} hari
           </span>
         </div>
-        <p className="mt-1 text-xs leading-relaxed opacity-90">
+        <p className="mt-1 text-xs leading-relaxed">
           {preview.message}
         </p>
       </div>

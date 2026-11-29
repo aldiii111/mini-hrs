@@ -22,23 +22,27 @@ interface MyLeaveListProps {
   requests: LeaveRequestDTO[];
   hasLeaveTypes: boolean;
   onRequestLeave: () => void;
+  showHeader?: boolean;
 }
 
 export function MyLeaveList({
   requests,
   hasLeaveTypes,
   onRequestLeave,
+  showHeader = true,
 }: MyLeaveListProps) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold tracking-[-0.01em] leading-snug text-[#1D1D1F]">
-          Riwayat Pengajuan Cuti
-        </h3>
-        <span className="text-xs text-[#6E6E73] tabular-nums">
-          {requests.length} pengajuan
-        </span>
-      </div>
+      {showHeader ? (
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold tracking-[-0.01em] leading-snug text-[#1D1D1F]">
+            Riwayat Pengajuan Cuti
+          </h3>
+          <span className="text-xs text-[#6E6E73] tabular-nums">
+            {requests.length} pengajuan
+          </span>
+        </div>
+      ) : null}
 
       {requests.length === 0 ? (
         <EmptyState
@@ -106,16 +110,22 @@ export function MyLeaveList({
             })}
           </div>
 
-          <div className="hidden rounded-xl border border-[#E5E5EA] md:block">
+          <div className="hidden rounded-xl border border-[#E5E5EA] md:block [&_[data-slot=table-container]]:max-h-[420px] [&_[data-slot=table-container]]:overflow-y-auto">
             <Table>
-              <TableHeader>
+              <TableHeader className="sticky top-0 z-10 bg-[#F5F5F7]">
                 <TableRow className="bg-[#F5F5F7] hover:bg-[#F5F5F7]">
-                  <TableHead className="pl-4">Nomor</TableHead>
-                  <TableHead>Jenis</TableHead>
-                  <TableHead>Tanggal</TableHead>
-                  <TableHead className="text-right">Durasi</TableHead>
-                  <TableHead>Alasan</TableHead>
-                  <TableHead className="pr-4">Status</TableHead>
+                  <TableHead className="min-w-[120px] first:pl-4">
+                    Nomor
+                  </TableHead>
+                  <TableHead className="min-w-[140px]">Jenis</TableHead>
+                  <TableHead className="min-w-[175px]">Tanggal</TableHead>
+                  <TableHead className="min-w-[88px] text-right">
+                    Durasi
+                  </TableHead>
+                  <TableHead className="min-w-[180px]">Alasan</TableHead>
+                  <TableHead className="min-w-[110px] last:pr-4">
+                    Status
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody className="bg-[#FFFFFF]">
@@ -123,7 +133,7 @@ export function MyLeaveList({
                   const meta = getLeaveStatusMeta(item.status);
                   return (
                     <TableRow key={item.id} className="align-top">
-                      <TableCell className="whitespace-nowrap pl-4 font-medium tabular-nums">
+                      <TableCell className="whitespace-nowrap font-medium tabular-nums first:pl-4">
                         {item.requestNumber}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">
@@ -150,7 +160,7 @@ export function MyLeaveList({
                           </p>
                         ) : null}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap pr-4">
+                      <TableCell className="whitespace-nowrap last:pr-4">
                         <Badge variant={meta.variant}>{meta.label}</Badge>
                       </TableCell>
                     </TableRow>

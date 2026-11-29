@@ -40,7 +40,7 @@ export function TodayStatusCard({
     : null;
 
   return (
-    <Card className="lg:col-span-7">
+    <Card>
       <CardHeader className="pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -63,7 +63,7 @@ export function TodayStatusCard({
       <CardContent>
         {isLoading ? (
           <div
-            className="grid grid-cols-1 gap-4 sm:grid-cols-3"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
             role="status"
             aria-busy="true"
             aria-label="Memuat status hari ini"
@@ -74,7 +74,10 @@ export function TodayStatusCard({
             <Skeleton className="h-24 w-full rounded-xl" />
           </div>
         ) : error ? (
-          <Alert variant="destructive" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <Alert
+            variant="destructive"
+            className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="flex items-start gap-3">
               <AlertCircle
                 className="mt-0.5 h-5 w-5 shrink-0"
@@ -98,7 +101,7 @@ export function TodayStatusCard({
             </Button>
           </Alert>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-xl border border-[#E5E5EA] bg-[#FFFFFF] p-4">
               <p className="text-xs font-medium text-[#6E6E73]">Jam Masuk</p>
               <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] leading-tight text-[#1D1D1F] tabular-nums">
@@ -113,7 +116,7 @@ export function TodayStatusCard({
               </p>
             </div>
 
-            <div className="rounded-xl border border-[#E5E5EA] bg-[#FFFFFF] p-4">
+            <div className="rounded-xl border border-[#E5E5EA] bg-[#FFFFFF] p-4 sm:col-span-2 lg:col-span-1">
               <p className="text-xs font-medium text-[#6E6E73]">Durasi Kerja</p>
               <p className="mt-2 text-2xl font-semibold tracking-[-0.02em] leading-tight text-[#1D1D1F] tabular-nums">
                 {formatWorkDuration(today?.workMinutes ?? null)}

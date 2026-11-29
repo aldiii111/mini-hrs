@@ -1,8 +1,16 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/toast-provider';
 import {
+  AttendanceUnauthorizedError,
   fetchAttendance,
   submitClockAction,
 } from '../action/attendance.action';
@@ -74,7 +82,9 @@ export function useWibLiveClock(): LiveWibClockState {
 }
 
 export function useAttendance(employeeId: string) {
+  const router = useRouter();
   const { showToast } = useToast();
+  const unauthorizedHandledRef = useRef(false);
 
   const [today, setToday] = useState<AttendanceDTO | null>(null);
   const [history, setHistory] = useState<AttendanceDTO[]>([]);
@@ -83,6 +93,23 @@ export function useAttendance(employeeId: string) {
   const [submittingAction, setSubmittingAction] =
     useState<ClockActionType | null>(null);
 
+  const handleUnauthorized = useCallback(
+    (message: string) => {
+      setError(message);
+      if (!unauthorizedHandledRef.current) {
+        unauthorizedHandledRef.current = true;
+        showToast({
+          type: 'error',
+          title: 'Sesi Berakhir',
+          description: message,
+        });
+        router.replace('/login');
+        router.refresh();
+      }
+    },
+    [router, showToast]
+  );
+
   const loadAttendance = useCallback(async () => {
     if (!employeeId) return;
     setIsLoading(true);
@@ -90,9 +117,14 @@ export function useAttendance(employeeId: string) {
 
     try {
       const payload = await fetchAttendance(employeeId, 14);
+      unauthorizedHandledRef.current = false;
       setToday(payload.today);
       setHistory(payload.history);
     } catch (err) {
+      if (err instanceof AttendanceUnauthorizedError) {
+        handleUnauthorized(err.message);
+        return;
+      }
       setError(
         err instanceof Error && !(err instanceof SyntaxError)
           ? err.message
@@ -101,7 +133,7 @@ export function useAttendance(employeeId: string) {
     } finally {
       setIsLoading(false);
     }
-  }, [employeeId]);
+  }, [employeeId, handleUnauthorized]);
 
   useEffect(() => {
     if (!employeeId) return;
@@ -117,6 +149,7 @@ export function useAttendance(employeeId: string) {
       })
       .then((payload) => {
         if (!payload || cancelled) return;
+        unauthorizedHandledRef.current = false;
         setToday(payload.today);
         setHistory(payload.history);
         setIsLoading(false);
@@ -126,6 +159,11 @@ export function useAttendance(employeeId: string) {
           cancelled ||
           (err instanceof DOMException && err.name === 'AbortError')
         ) {
+          return;
+        }
+        if (err instanceof AttendanceUnauthorizedError) {
+          handleUnauthorized(err.message);
+          setIsLoading(false);
           return;
         }
         setError(
@@ -140,7 +178,7 @@ export function useAttendance(employeeId: string) {
       cancelled = true;
       controller.abort();
     };
-  }, [employeeId]);
+  }, [employeeId, handleUnauthorized]);
 
   const handleClockAction = useCallback(
     async (action: ClockActionType) => {
@@ -149,6 +187,13 @@ export function useAttendance(employeeId: string) {
 
       try {
         const result = await submitClockAction(action, employeeId);
+
+        if (result.unauthorized) {
+          handleUnauthorized(
+            result.error ?? 'Sesi Anda telah berakhir. Silakan login kembali.'
+          );
+          return;
+        }
 
         if (!result.ok || !result.attendance) {
           showToast({
@@ -189,7 +234,7 @@ export function useAttendance(employeeId: string) {
         setSubmittingAction(null);
       }
     },
-    [employeeId, loadAttendance, showToast, submittingAction]
+    [employeeId, handleUnauthorized, loadAttendance, showToast, submittingAction]
   );
 
   const canClockIn = !isLoading && !error && today === null;

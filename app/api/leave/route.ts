@@ -1,5 +1,6 @@
 import { LeaveStatus, Prisma } from '@prisma/client';
 import { connection, NextRequest, NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 import { findHolidays, prisma } from '@/lib/prisma';
 import {
   formatRequestNumber,
@@ -54,14 +55,33 @@ function mapLeaveRequestToDto(row: LeaveRequestWithRelations) {
 export async function GET(request: NextRequest) {
   await connection();
 
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   try {
     const { searchParams } = request.nextUrl;
-    const employeeId = searchParams.get('employeeId')?.trim() ?? '';
+    const requestedEmployeeId = searchParams.get('employeeId')?.trim() ?? '';
     const statusParam = searchParams.get('status')?.trim() ?? '';
 
     const where: Prisma.LeaveRequestWhereInput = {};
-    if (employeeId.length > 0) {
-      where.employeeId = employeeId;
+    if (auth.user.role !== 'ADMIN') {
+      if (
+        requestedEmployeeId.length > 0 &&
+        requestedEmployeeId !== auth.user.id
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Anda tidak memiliki izin untuk mengakses data karyawan lain.',
+          },
+          { status: 403 }
+        );
+      }
+      where.employeeId = auth.user.id;
+    } else if (requestedEmployeeId.length > 0) {
+      where.employeeId = requestedEmployeeId;
     }
 
     if (statusParam.length > 0) {
@@ -97,6 +117,11 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
+  }
+
   let body: unknown;
   try {
     body = await request.json();
@@ -115,8 +140,9 @@ export async function POST(request: NextRequest) {
   }
 
   const payload = body as Record<string, unknown>;
-  const employeeId =
+  const requestedEmployeeId =
     typeof payload.employeeId === 'string' ? payload.employeeId.trim() : '';
+  const employeeId = requestedEmployeeId || auth.user.id;
   const leaveTypeId =
     typeof payload.leaveTypeId === 'string' ? payload.leaveTypeId.trim() : '';
   const startDate =
@@ -125,7 +151,16 @@ export async function POST(request: NextRequest) {
     typeof payload.endDate === 'string' ? payload.endDate.trim() : '';
   const hasReasonField = typeof payload.reason === 'string';
 
-  if (!employeeId || !leaveTypeId || !startDate || !endDate || !hasReasonField) {
+  if (auth.user.role !== 'ADMIN' && employeeId !== auth.user.id) {
+    return NextResponse.json(
+      {
+        error: 'Anda tidak memiliki izin untuk mengakses data karyawan lain.',
+      },
+      { status: 403 }
+    );
+  }
+
+  if (!leaveTypeId || !startDate || !endDate || !hasReasonField) {
     return NextResponse.json(
       { error: 'Data pengajuan cuti tidak lengkap.' },
       { status: 400 }

@@ -6,6 +6,15 @@ import type {
   SubmitLeavePayload,
 } from '../type';
 
+export class LeaveUnauthorizedError extends Error {
+  readonly status = 401;
+
+  constructor(message = 'Sesi Anda telah berakhir. Silakan login kembali.') {
+    super(message);
+    this.name = 'LeaveUnauthorizedError';
+  }
+}
+
 export interface LeaveBundleResponse {
   balance: LeaveBalanceDTO;
   requests: LeaveRequestDTO[];
@@ -16,11 +25,20 @@ export interface LeaveBundleResponse {
 export async function fetchLeaveTypes(
   signal?: AbortSignal
 ): Promise<LeaveTypeDTO[]> {
-  const res = await fetch('/api/leave-types', { signal });
+  const res = await fetch('/api/leave-types', {
+    signal,
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
   const data = (await res.json().catch(() => ({}))) as {
     leaveTypes?: LeaveTypeDTO[];
     error?: string;
   };
+  if (res.status === 401) {
+    throw new LeaveUnauthorizedError(
+      data.error || 'Sesi Anda telah berakhir. Silakan login kembali.'
+    );
+  }
   if (!res.ok) {
     throw new Error(data.error || 'Gagal memuat jenis cuti.');
   }
@@ -33,13 +51,24 @@ export async function fetchLeaveBalance(
 ): Promise<LeaveBalanceDTO> {
   const res = await fetch(
     `/api/leave/balance?employeeId=${encodeURIComponent(employeeId)}`,
-    { signal }
+    {
+      signal,
+      cache: 'no-store',
+      credentials: 'same-origin',
+    }
   );
-  if (!res.ok) {
-    const errData = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errData.error || 'Gagal memuat saldo cuti.');
+  const data = (await res.json().catch(() => ({}))) as Partial<
+    LeaveBalanceDTO & { error?: string }
+  >;
+  if (res.status === 401) {
+    throw new LeaveUnauthorizedError(
+      data.error || 'Sesi Anda telah berakhir. Silakan login kembali.'
+    );
   }
-  return (await res.json()) as LeaveBalanceDTO;
+  if (!res.ok) {
+    throw new Error(data.error || 'Gagal memuat saldo cuti.');
+  }
+  return data as LeaveBalanceDTO;
 }
 
 export async function fetchLeaveRequests(
@@ -48,12 +77,21 @@ export async function fetchLeaveRequests(
 ): Promise<LeaveRequestDTO[]> {
   const res = await fetch(
     `/api/leave?employeeId=${encodeURIComponent(employeeId)}`,
-    { signal }
+    {
+      signal,
+      cache: 'no-store',
+      credentials: 'same-origin',
+    }
   );
   const data = (await res.json().catch(() => ({}))) as {
     requests?: LeaveRequestDTO[];
     error?: string;
   };
+  if (res.status === 401) {
+    throw new LeaveUnauthorizedError(
+      data.error || 'Sesi Anda telah berakhir. Silakan login kembali.'
+    );
+  }
   if (!res.ok) {
     throw new Error(data.error || 'Gagal memuat daftar pengajuan cuti.');
   }
@@ -63,11 +101,21 @@ export async function fetchLeaveRequests(
 export async function fetchHolidays(
   signal?: AbortSignal
 ): Promise<HolidayDTO[]> {
-  const res = await fetch('/api/holidays', { signal });
-  if (!res.ok) return [];
+  const res = await fetch('/api/holidays', {
+    signal,
+    cache: 'no-store',
+    credentials: 'same-origin',
+  });
   const data = (await res.json().catch(() => ({}))) as {
     holidays?: HolidayDTO[];
+    error?: string;
   };
+  if (res.status === 401) {
+    throw new LeaveUnauthorizedError(
+      data.error || 'Sesi Anda telah berakhir. Silakan login kembali.'
+    );
+  }
+  if (!res.ok) return [];
   return Array.isArray(data.holidays) ? data.holidays : [];
 }
 
@@ -86,10 +134,11 @@ export async function fetchEmployeeLeaveBundle(
 
 export async function createLeaveRequest(payload: SubmitLeavePayload): Promise<
   | { ok: true; request: LeaveRequestDTO; balance: LeaveBalanceDTO }
-  | { ok: false; error: string }
+  | { ok: false; error: string; unauthorized?: boolean }
 > {
   const response = await fetch('/api/leave', {
     method: 'POST',
+    credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
@@ -99,6 +148,14 @@ export async function createLeaveRequest(payload: SubmitLeavePayload): Promise<
     balance?: LeaveBalanceDTO;
     error?: string;
   };
+
+  if (response.status === 401) {
+    return {
+      ok: false,
+      unauthorized: true,
+      error: data.error ?? 'Sesi Anda telah berakhir. Silakan login kembali.',
+    };
+  }
 
   if (!response.ok || !data.request || !data.balance) {
     return {

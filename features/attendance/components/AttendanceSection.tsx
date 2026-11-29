@@ -25,27 +25,26 @@ export function AttendanceSection({
 
   return (
     <section aria-labelledby="attendance-heading" className="space-y-6">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <ClockActionCard
-          employeeName={employeeName}
-          liveClockLabel={liveClockLabel}
-          liveDateLabel={liveDateLabel}
-          today={today}
-          isLoading={isLoading}
-          error={error}
-          canClockIn={canClockIn}
-          canClockOut={canClockOut}
-          submittingAction={submittingAction}
-          onClockAction={(action) => void handleClockAction(action)}
-        />
-        <TodayStatusCard
-          employeeName={employeeName}
-          today={today}
-          isLoading={isLoading}
-          error={error}
-          onRetry={() => void loadAttendance()}
-        />
-      </div>
+      <ClockActionCard
+        employeeName={employeeName}
+        liveClockLabel={liveClockLabel}
+        liveDateLabel={liveDateLabel}
+        today={today}
+        isLoading={isLoading}
+        error={error}
+        canClockIn={canClockIn}
+        canClockOut={canClockOut}
+        submittingAction={submittingAction}
+        onClockAction={(action) => void handleClockAction(action)}
+      />
+
+      <TodayStatusCard
+        employeeName={employeeName}
+        today={today}
+        isLoading={isLoading}
+        error={error}
+        onRetry={() => void loadAttendance()}
+      />
 
       <AttendanceHistoryCard
         history={history}

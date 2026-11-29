@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAuth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { evaluateClockOut, toAttendanceDTO } from '@/lib/attendance';
 import {
@@ -8,17 +9,25 @@ import {
 } from '@/lib/time';
 
 export async function POST(request: NextRequest) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json(
-      { error: 'Format body JSON tidak valid.' },
-      { status: 400 }
-    );
+  const auth = await requireAuth();
+  if (!auth.ok) {
+    return auth.response;
   }
 
-  const employeeId =
+  let body: unknown = {};
+  const rawBody = await request.text();
+  if (rawBody.trim().length > 0) {
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json(
+        { error: 'Format body JSON tidak valid.' },
+        { status: 400 }
+      );
+    }
+  }
+
+  const requestedEmployeeId =
     typeof body === 'object' &&
     body !== null &&
     'employeeId' in body &&
@@ -26,10 +35,14 @@ export async function POST(request: NextRequest) {
       ? (body as { employeeId: string }).employeeId.trim()
       : '';
 
-  if (!employeeId) {
+  const employeeId = requestedEmployeeId || auth.user.id;
+
+  if (auth.user.role !== 'ADMIN' && employeeId !== auth.user.id) {
     return NextResponse.json(
-      { error: 'employeeId wajib diisi.' },
-      { status: 400 }
+      {
+        error: 'Anda tidak memiliki izin untuk mengakses data karyawan lain.',
+      },
+      { status: 403 }
     );
   }
 

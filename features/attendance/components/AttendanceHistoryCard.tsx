@@ -73,7 +73,10 @@ export function AttendanceHistoryCard({
             <Skeleton className="h-12 w-full rounded-xl" />
           </div>
         ) : error ? (
-          <Alert variant="destructive" className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <Alert
+            variant="destructive"
+            className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+          >
             <div className="flex items-start gap-3">
               <AlertCircle
                 className="mt-0.5 h-5 w-5 shrink-0"
@@ -123,7 +126,7 @@ export function AttendanceHistoryCard({
                         {statusMeta.shortLabel}
                       </Badge>
                     </div>
-                    <div className="mt-3 grid grid-cols-3 gap-2 text-xs">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                       <div>
                         <span className="block text-[#6E6E73]">Masuk</span>
                         <span className="mt-0.5 block font-medium text-[#1D1D1F] tabular-nums">
@@ -148,18 +151,22 @@ export function AttendanceHistoryCard({
               })}
             </div>
 
-            <div className="hidden md:block">
+            <div className="hidden rounded-xl border border-[#E5E5EA] md:block [&_[data-slot=table-container]]:max-h-[420px] [&_[data-slot=table-container]]:overflow-y-auto">
               <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
-                    <TableHead>Tanggal</TableHead>
-                    <TableHead>Jam Masuk</TableHead>
-                    <TableHead>Jam Keluar</TableHead>
-                    <TableHead>Durasi Kerja</TableHead>
-                    <TableHead className="text-right">Status</TableHead>
+                <TableHeader className="sticky top-0 z-10 bg-[#F5F5F7]">
+                  <TableRow className="bg-[#F5F5F7] hover:bg-[#F5F5F7]">
+                    <TableHead className="min-w-[165px] first:pl-4">
+                      Tanggal
+                    </TableHead>
+                    <TableHead className="min-w-[110px]">Jam Masuk</TableHead>
+                    <TableHead className="min-w-[110px]">Jam Keluar</TableHead>
+                    <TableHead className="min-w-[110px]">Durasi Kerja</TableHead>
+                    <TableHead className="min-w-[135px] text-right last:pr-4">
+                      Status
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
-                <TableBody>
+                <TableBody className="bg-[#FFFFFF]">
                   {history.map((item) => {
                     const statusMeta = getAttendanceStatusMeta(
                       item.status,
@@ -167,19 +174,19 @@ export function AttendanceHistoryCard({
                     );
                     return (
                       <TableRow key={item.id}>
-                        <TableCell className="font-medium tabular-nums">
+                        <TableCell className="whitespace-nowrap font-medium tabular-nums first:pl-4">
                           {formatAttendanceDate(item.workDate)}
                         </TableCell>
-                        <TableCell className="tabular-nums">
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {item.clockInWib} WIB
                         </TableCell>
-                        <TableCell className="tabular-nums">
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {item.clockOutWib ? `${item.clockOutWib} WIB` : '-'}
                         </TableCell>
-                        <TableCell className="tabular-nums">
+                        <TableCell className="whitespace-nowrap tabular-nums">
                           {formatWorkDuration(item.workMinutes)}
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="whitespace-nowrap text-right last:pr-4">
                           <Badge variant={statusMeta.variant}>
                             {statusMeta.label}
                           </Badge>

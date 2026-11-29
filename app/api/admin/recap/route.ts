@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse, connection } from 'next/server';
+import { requireAdmin } from '@/lib/auth';
 import { findHolidays, prisma } from '@/lib/prisma';
 import {
   formatDateOnlyFromUtc,
@@ -35,6 +36,11 @@ function buildRecapResponse(
 
 export async function GET(request: NextRequest) {
   await connection();
+
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return auth.response;
+  }
 
   const { searchParams } = request.nextUrl;
   const todayWibStr = getTodayWibString();
