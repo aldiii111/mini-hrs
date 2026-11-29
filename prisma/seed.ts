@@ -355,9 +355,26 @@ async function main() {
     },
   });
 
+  const holidaySeeds = [
+    { date: '2026-12-25', name: 'Hari Raya Natal' },
+  ] as const;
+
+  for (const holiday of holidaySeeds) {
+    const holidayDate = parseDateOnlyUtc(holiday.date);
+    await prisma.holiday.upsert({
+      where: { date: holidayDate },
+      update: { name: holiday.name },
+      create: {
+        date: holidayDate,
+        name: holiday.name,
+      },
+    });
+  }
+
   console.log('Seed completed:', {
     todayWib,
     attendanceDates: lastFiveWorkingDays,
+    holidays: holidaySeeds,
     pendingLeave: {
       requestNumber: 'LV-2026-001',
       ...futureLeave,

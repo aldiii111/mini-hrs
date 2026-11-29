@@ -1,57 +1,88 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "cn"
+'use client';
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+import * as React from 'react';
+import { Button as ButtonPrimitive } from '@base-ui/react/button';
+import { cva, type VariantProps } from 'class-variance-authority';
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export const buttonVariants = cva(
+  'inline-flex items-center justify-center font-medium whitespace-nowrap select-none touch-manipulation transition-[background-color,border-color,color,transform,opacity] duration-100 ease-out enabled:active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed outline-none focus-visible:outline-2 focus-visible:outline-[#1664FE] focus-visible:outline-offset-2',
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+        primary:
+          'bg-[#1664FE] text-white border border-transparent hover:bg-[#0F56E5] active:bg-[#0C47BD]',
+        default:
+          'bg-[#1664FE] text-white border border-transparent hover:bg-[#0F56E5] active:bg-[#0C47BD]',
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          'bg-[#FFFFFF] text-[#1D1D1F] border border-[#86868B] hover:bg-[#F5F5F7] active:bg-[#EBEBF0]',
+        outline:
+          'bg-[#FFFFFF] text-[#1D1D1F] border border-[#86868B] hover:bg-[#F5F5F7] active:bg-[#EBEBF0]',
         ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          'bg-transparent text-[#1D1D1F] border border-transparent hover:bg-[#E5E5EA]/60 active:bg-[#E5E5EA]',
+        danger:
+          'bg-[#FEECEC] text-[#C62828] border border-[#D96B6B] hover:bg-[#FCDADA] hover:text-[#9E1C1C] active:bg-[#F9C6C6] active:text-[#8C1919]',
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
+          'bg-[#FEECEC] text-[#C62828] border border-[#D96B6B] hover:bg-[#FCDADA] hover:text-[#9E1C1C] active:bg-[#F9C6C6] active:text-[#8C1919]',
       },
       size: {
-        default:
-          "h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        xs: "h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: "h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        lg: "h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2",
-        icon: "size-8",
-        "icon-xs":
-          "size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3",
-        "icon-sm":
-          "size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg",
-        "icon-lg": "size-9",
+        sm: 'min-h-11 px-3.5 text-sm rounded-xl gap-1.5',
+        md: 'min-h-11 px-4 py-2.5 text-sm rounded-xl gap-2',
+        default: 'min-h-11 px-4 py-2.5 text-sm rounded-xl gap-2',
+        lg: 'min-h-12 px-5 py-3 text-base rounded-xl gap-2',
+        icon: 'min-h-11 min-w-11 rounded-xl',
       },
     },
     defaultVariants: {
-      variant: "default",
-      size: "default",
+      variant: 'primary',
+      size: 'md',
     },
   }
-)
+);
 
-function Button({
+export type ButtonVariant = NonNullable<
+  VariantProps<typeof buttonVariants>['variant']
+>;
+export type ButtonSize = NonNullable<
+  VariantProps<typeof buttonVariants>['size']
+>;
+
+export interface ButtonProps
+  extends React.ComponentPropsWithoutRef<typeof ButtonPrimitive>,
+    VariantProps<typeof buttonVariants> {
+  loading?: boolean;
+}
+
+export function Button({
   className,
-  variant = "default",
-  size = "default",
+  variant = 'primary',
+  size = 'md',
+  loading = false,
+  disabled,
+  type = 'button',
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonProps) {
+  const isDisabled = Boolean(disabled || loading);
+
   return (
     <ButtonPrimitive
       data-slot="button"
-      className={cn(buttonVariants({ variant, size, className }))}
+      type={type}
+      disabled={isDisabled}
+      aria-busy={loading || undefined}
+      className={cn(buttonVariants({ variant, size }), className)}
       {...props}
-    />
-  )
+    >
+      {loading ? (
+        <Loader2
+          className="h-4 w-4 animate-spin shrink-0"
+          strokeWidth={1.75}
+          aria-hidden="true"
+        />
+      ) : null}
+      {children}
+    </ButtonPrimitive>
+  );
 }
-
-export { Button, buttonVariants }

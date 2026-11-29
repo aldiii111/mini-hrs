@@ -94,3 +94,9 @@ model LeaveRequest {
   @@index([employeeId, status])
   @@index([status, createdAt])
 }
+
+model Holiday {
+  id   String   @id @default(cuid())
+  date DateTime @unique @db.Date
+  name String
+}
