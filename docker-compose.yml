@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mini-hris-postgres
+    environment:
+      POSTGRES_USER: hris_user
+      POSTGRES_PASSWORD: hris_pass
+      POSTGRES_DB: mini_hris
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hris_user -d mini_hris"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:

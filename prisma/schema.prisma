@@ -1,0 +1,96 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYEE
+  ADMIN
+}
+
+enum AttendanceStatus {
+  ON_TIME
+  LATE
+}
+
+enum LeaveCode {
+  ANNUAL
+  SICK
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Department {
+  id        String     @id @default(cuid())
+  name      String     @unique
+  employees Employee[]
+}
+
+model Employee {
+  id               String         @id @default(cuid())
+  employeeCode     String         @unique
+  name             String
+  email            String         @unique
+  departmentId     String
+  department       Department     @relation(fields: [departmentId], references: [id])
+  role             Role           @default(EMPLOYEE)
+  annualLeaveQuota Int            @default(12)
+  joinDate         DateTime       @db.Date
+  attendances      Attendance[]
+  leaveRequests    LeaveRequest[] @relation("EmployeeLeaveRequests")
+  reviewedLeaves   LeaveRequest[] @relation("ReviewedLeaveRequests")
+
+  @@index([departmentId])
+}
+
+model Attendance {
+  id          String           @id @default(cuid())
+  employeeId  String
+  employee    Employee         @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  workDate    DateTime         @db.Date
+  clockIn     DateTime
+  clockOut    DateTime?
+  status      AttendanceStatus
+  lateMinutes Int              @default(0)
+  workMinutes Int?
+
+  @@unique([employeeId, workDate])
+  @@index([workDate])
+}
+
+model LeaveType {
+  id             String         @id @default(cuid())
+  code           LeaveCode      @unique
+  name           String
+  deductsBalance Boolean
+  leaveRequests  LeaveRequest[]
+}
+
+model LeaveRequest {
+  id            String      @id @default(cuid())
+  requestNumber String      @unique
+  employeeId    String
+  employee      Employee    @relation("EmployeeLeaveRequests", fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveTypeId   String
+  leaveType     LeaveType   @relation(fields: [leaveTypeId], references: [id])
+  startDate     DateTime    @db.Date
+  endDate       DateTime    @db.Date
+  workingDays   Int
+  reason        String
+  status        LeaveStatus @default(PENDING)
+  reviewedById  String?
+  reviewedBy    Employee?   @relation("ReviewedLeaveRequests", fields: [reviewedById], references: [id])
+  reviewedAt    DateTime?
+  createdAt     DateTime    @default(now())
+
+  @@index([employeeId, status])
+  @@index([status, createdAt])
+}
