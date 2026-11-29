@@ -169,6 +169,19 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2022'
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'Database belum dimigrasi (kolom passwordHash belum ada). Jalankan: npx prisma migrate dev, lalu npx prisma db seed, lalu restart pnpm dev.',
+          code: 'DB_NOT_MIGRATED',
+        },
+        { status: 503 }
+      );
+    }
     console.error('POST /api/auth/signup error:', error);
     return NextResponse.json(
       { error: 'Gagal memproses pendaftaran akun.' },

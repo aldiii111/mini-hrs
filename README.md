@@ -36,13 +36,37 @@ Aplikasi Mini-HRIS berbasis Next.js 16, TypeScript, Tailwind CSS 4, Prisma ORM, 
 
 4. **Jalankan migrasi Prisma dan seed database:**
    ```bash
-   npx prisma migrate dev
-   npx prisma db seed
+   pnpm db:setup
+   # sama dengan: npx prisma migrate dev && npx prisma db seed
    ```
+   Langkah ini wajib diulang setiap kali ada migrasi baru (misalnya
+   `add_password_hash`). Tanpa seed ulang, akun demo EMP-001..EMP-006
+   punya `passwordHash` kosong dan login akan gagal dengan 503
+   `PASSWORD_NOT_SET`, bukan karena password demo salah.
+   Setelah migrasi, restart `pnpm dev` supaya Prisma Client yang
+   di-cache worker dev ikut ter-update.
    Script tambahan yang tersedia di `package.json`:
+   - `pnpm db:setup` - Migrate + seed dalam satu perintah
+   - `pnpm db:migrate` - `prisma migrate dev`
    - `pnpm db:push` - Push schema Prisma tanpa migrasi
    - `pnpm db:seed` - Menjalankan ulang seed secara idempoten
    - `pnpm db:studio` - Membuka Prisma Studio untuk inspeksi data
+
+## Troubleshooting Login / Signup
+
+- **Login akun demo selalu "Email atau password salah" (401)** — cek
+  dulu apakah itu 503 `PASSWORD_NOT_SET`: jalankan
+  `pnpm db:setup`, lalu restart `pnpm dev`. Password demo hanya
+  terisi setelah seed berjalan setelah migrasi `add_password_hash`.
+- **Login / signup 503 `DB_NOT_MIGRATED`** — kolom `passwordHash`
+  belum ada di database. Jalankan `pnpm db:setup`, lalu restart
+  `pnpm dev`.
+- **Signup: tombol Daftar tidak bisa diklik / "Gagal memuat departemen"**
+  — tombol sengaja di-disable kalau daftar departemen kosong. Cek
+  `docker compose ps` (harus `healthy`), lalu `pnpm db:setup`.
+- **Habis login langsung balik ke `/login`** — cookie sesi
+  (`mini_hris_session`) tidak terverifikasi. Di production pastikan
+  `AUTH_SECRET` terisi di `.env`; di dev, restart `pnpm dev`.
 
 5. **Jalankan server development:**
    ```bash
